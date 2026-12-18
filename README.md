@@ -193,8 +193,10 @@ The repository contains the project resources, organized by technology:
 
 
 Interested in using data analytics and AI to understand business problems and support data-driven decisions.
-
----
-
 ⭐ Thank you for exploring my project! Feedback and suggestions are always welcome.
-https://github.com/Djcodes01/ONLINE-LEARNING-BUSINESS-PERFORMANCE-ANALYSIS/blob/main/project_dashboard.png
+---
+### 8. screenshots / demos 
+show what the dashboard looks like. - ![Alt text].(https://github.com/username/repo/assets/image.png)
+Example: ![Dashboard preview].(https://github.com/Djcodes01/ONLINE-LEARNING-BUSINESS-PERFORMANCE-ANALYSIS/blob/main/project_dashboard.png)
+
+

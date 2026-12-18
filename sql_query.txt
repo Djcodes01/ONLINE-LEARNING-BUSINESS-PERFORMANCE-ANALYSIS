@@ -1,0 +1,138 @@
+create database online_course ;
+use online_course;
+
+select * from clean_sales_data; -- ï»¿SaleID
+select * from course;
+select * from progress; 
+select * from students;
+select * from price_analysis ;
+-- 1 
+  select s.name , s.coursename , s.joindate , c.category_master from students s join clean_sales_data c on s.courseid = c.courseid 
+ where c.category_master = "tech" and s.joindate between "01-01-2024" and  "31-12-2024"
+ group by s.name , s.coursename , s.joindate order by joindate asc ;
+ 
+ select * from clean_sales_data; -- ï»¿SaleID
+select * from course;
+select * from progress;
+select * from students;
+select * from price_analysis ;
+# 2
+select ï»¿SaleID , coursename , category_master , sales , completionrate , saledate from clean_sales_data where sales >300 and completionrate > "80%"  group by
+ï»¿SaleID , coursename , category_master , sales , completionrate , saledate order by saledate desc ;
+#3
+select coursename , count(sales) as total_sales from clean_sales_data group by coursename ;
+#4
+WITH date_range AS (
+    SELECT MAX(SaleDate) AS latest_date
+    FROM clean_sales_data) SELECT c.ï»¿CourseID, c.CourseName, c.Category FROM course c CROSS JOIN date_range d
+LEFT JOIN clean_sales_data s
+    ON c.ï»¿CourseID = s.CourseID
+    AND s.SaleDate > DATE_SUB(d.latest_date, INTERVAL 90 DAY)
+    AND s.SaleDate <= d.latest_date
+WHERE s.CourseID IS NULL;
+#5
+select p.studentid , s.name , s.coursename , p.completion_ratio from progress p join students s on s.ï»¿StudentID = p.studentid where completion_ratio < 50 group by 
+p.studentid , s.name , s.coursename , p.completion_ratio ;
+
+#6
+select category_master , avg(price) as avg_price from clean_sales_data group by category_master ;
+
+ 
+ select * from clean_sales_data; -- ï»¿SaleID courseid
+select * from course; -- courseid
+select * from progress;
+select * from students; -- courseid
+select * from price_analysis ;
+#7
+select c.category_master , count(s.ï»¿StudentID) as total_students from students s join clean_sales_data c on c.courseid = s.courseid group by c.category_master ;
+#8
+select coursename , category_master , avg(sales) as avg_sales , avg(completionrate) as avg_completion from clean_sales_data group by coursename , category_master ;
+#9
+select coursename , sum(revenue) as total_revenue from clean_sales_data group by coursename order by total_revenue desc limit 1;
+
+#10                                           
+select c.category_master ,year(s.joindate) as join_year , count(distinct s.studentid) as total_students 
+from clean_sales_data c join students s on c.courseid = s.courseid group by c.category_master , year(s.joindate) order by join_year , c.category_master ; 
+
+#11
+WITH course_revenue AS ( SELECT CourseName, Category_Master, SUM(Revenue) AS Total_Revenue FROM clean_sales_data GROUP BY CourseName, Category_Master)
+SELECT CourseName, Category_Master, Total_Revenue, rank () OVER ( PARTITION BY Category_Master ORDER BY Total_Revenue DESC ) AS Revenue_Rank FROM course_revenue ORDER BY Category_Master, Revenue_Rank;
+WITH course_revenue AS ( SELECT CourseID, CourseName, Category_Master, SUM(Revenue) AS Total_Revenue FROM clean_sales_data GROUP BY CourseID, CourseName, Category_Master )
+SELECT CourseID, CourseName, Category_Master, Total_Revenue, RANK() OVER ( PARTITION BY Category_Master ORDER BY Total_Revenue DESC ) AS Course_Rank
+FROM course_revenue ORDER BY Category_Master, Course_Rank; 
+
+#12
+SELECT CourseName, SaleDate, Revenue, SUM(Revenue) OVER (PARTITION BY CourseName ORDER BY SaleDate ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW ) AS Cumulative_Revenue
+FROM clean_sales_data ORDER BY CourseName, SaleDate;
+#13 -- 
+select coursename , max(saledate) as most_recent_sale from clean_sales_data group by coursename order by most_recent_sale desc ;
+#14
+select saleid , coursename, saledate , completionrate ,  avg(completionrate) over (partition by coursename order by saledate , saleid ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+) as running_avg_completionrate from clean_sales_data ORDER BY CourseName, SaleDate, SaleID;
+#15
+SELECT
+    s.StudentID,
+    s.Name,
+    s.CourseID
+FROM students s
+LEFT JOIN progress p
+    ON s.StudentID = p.StudentID
+WHERE p.StudentID IS NULL;
+#16
+WITH monthly AS (
+    SELECT CourseName,
+           DATE_FORMAT(SaleDate, '%Y-%m') AS SaleMonth, AVG(CompletionRate) AS AvgRate FROM clean_sales_data GROUP BY CourseName, SaleMonth ),
+comparison AS ( SELECT *, LAG(AvgRate, 1) OVER ( PARTITION BY CourseName ORDER BY SaleMonth ) AS PrevMonth,
+           LAG(AvgRate, 2) OVER ( PARTITION BY CourseName ORDER BY SaleMonth ) AS TwoMonthsAgo
+    FROM monthly)
+SELECT CourseName, SaleMonth, AvgRate FROM comparison WHERE AvgRate > PrevMonth AND PrevMonth > TwoMonthsAgo ORDER BY CourseName, SaleMonth;
+
+#17
+select * from ( select category_master , sum(revenue) as total_revenue from clean_sales_data group by category_master) as category_revenue order by
+total_revenue desc limit 3 ;
+
+#18
+WITH monthly_revenue AS (
+    SELECT
+        CourseName,
+        DATE_FORMAT(SaleDate, '%Y-%m') AS SaleMonth,
+        SUM(Revenue) AS TotalRevenue
+    FROM clean_sales_data
+    GROUP BY CourseName, SaleMonth	
+),
+ranked AS (
+    SELECT *,
+        RANK() OVER (
+            PARTITION BY CourseName
+            ORDER BY TotalRevenue DESC
+        ) AS rnk
+    FROM monthly_revenue
+)
+SELECT
+    CourseName,
+    SaleMonth,
+    TotalRevenue
+FROM ranked
+WHERE rnk = 1
+ORDER BY CourseName;
+#19
+with course_sales as (select coursename , category_master, sum(sales) as total_units from clean_sales_data group by coursename , category_master having sum(sales) > 200 )
+select category_master , count(*) as total_course from course_sales group by category_master order by total_course desc limit 1;
+ 
+ #20
+ SELECT
+    s.StudentID,
+    s.Name,
+    s.JoinDate,
+    p.CompletedLessons
+FROM students s
+JOIN progress p
+    ON s.StudentID = p.StudentID
+WHERE s.JoinDate < DATE_SUB(CURDATE(), INTERVAL 90 DAY)
+  AND p.CompletedLessons < 3;
+  
+  #21
+  
+  SELECT
+    CourseName, SUM(Revenue) / SUM(Sales) AS Avg_Revenue_Per_Unit FROM clean_sales_data WHERE CompletionRate > 70 GROUP BY CourseName ORDER BY Avg_Revenue_Per_Unit DESC LIMIT 1;
+
